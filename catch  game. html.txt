@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Game ❤️</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    overflow:hidden;
+    font-family:Arial,sans-serif;
+    background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+}
+
+#gameArea{
+    position:relative;
+    width:100vw;
+    height:100vh;
+    overflow:hidden;
+}
+
+#score{
+    position:absolute;
+    top:15px;
+    left:15px;
+    color:white;
+    font-size:24px;
+    font-weight:bold;
+    z-index:100;
+}
+
+#basket{
+    position:absolute;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:60px;
+}
+
+.heart{
+    position:absolute;
+    font-size:35px;
+    animation:fall linear;
+}
+
+@keyframes fall{
+    from{
+        top:-50px;
+    }
+    to{
+        top:100vh;
+    }
+}
+
+#winScreen{
+    display:none;
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(255,255,255,0.97);
+    z-index:999;
+    text-align:center;
+    padding:30px;
+    overflow:auto;
+}
+
+#winScreen h1{
+    color:#ff4081;
+    margin-top:40px;
+}
+
+#winScreen p{
+    margin-top:20px;
+    font-size:20px;
+    line-height:1.8;
+}
+
+.floatingHeart{
+    position:absolute;
+    color:#ff4081;
+    animation:floatUp 5s linear infinite;
+}
+
+@keyframes floatUp{
+    from{
+        transform:translateY(100vh);
+        opacity:1;
+    }
+    to{
+        transform:translateY(-120vh);
+        opacity:0;
+    }
+}
+
+#startScreen{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:1000;
+    text-align:center;
+}
+
+#startScreen h1{
+    color:white;
+    margin-bottom:20px;
+}
+
+button{
+    padding:15px 30px;
+    border:none;
+    border-radius:30px;
+    font-size:18px;
+    cursor:pointer;
+    background:white;
+    color:#ff4081;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div id="startScreen">
+    <h1>🎂 Happy Birthday Tani Shannon ❤️</h1>
+    <p style="color:white;margin-bottom:20px;">
+        Catch 20 Hearts to Unlock Your Surprise 🎁
+    </p>
+    <button onclick="startGame()">Start Game ❤️</button>
+</div>
+
+<div id="gameArea">
+    <div id="score">❤️ Score: 0 / 20</div>
+    <div id="basket">🧺</div>
+
+    <div id="winScreen">
+        <h1>🎉 Congratulations Poonda ❤️</h1>
+
+        <p>
+        You caught all the hearts! ❤️<br><br>
+
+        Happy Birthday Tani Shannon 🎂✨<br><br>
+
+        Un sirippu enakku romba special. ❤️<br>
+        Un kooda irukkura ovvoru nimishamum
+        enakku precious. 🥰<br><br>
+
+        Nee happy-ah irukkanum.<br>
+        Healthy-ah irukkanum.<br>
+        Life-la ella dreams-um achieve pannanum. ✨<br><br>
+
+        Thank you for being part of my life. ❤️<br><br>
+
+        <b>I LOVE YOU SO MUCH POONDA ❤️</b>
+        </p>
+    </div>
+</div>
+
+<script>
+
+let basket = document.getElementById("basket");
+let gameArea = document.getElementById("gameArea");
+let scoreText = document.getElementById("score");
+let score = 0;
+let basketX = window.innerWidth/2;
+
+function startGame(){
+    document.getElementById("startScreen").style.display="none";
+
+    setInterval(createHeart,800);
+}
+
+function createHeart(){
+
+    if(score >= 20) return;
+
+    let heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML="❤️";
+
+    let x = Math.random()*(window.innerWidth-50);
+
+    heart.style.left=x+"px";
+    heart.style.animationDuration=(3+Math.random()*2)+"s";
+
+    gameArea.appendChild(heart);
+
+    let move = setInterval(()=>{
+
+        let heartRect = heart.getBoundingClientRect();
+        let basketRect = basket.getBoundingClientRect();
+
+        if(
+            heartRect.bottom >= basketRect.top &&
+            heartRect.left < basketRect.right &&
+            heartRect.right > basketRect.left
+        ){
+
+            score++;
+
+            scoreText.innerHTML =
+            "❤️ Score: "+score+" / 20";
+
+            heart.remove();
+            clearInterval(move);
+
+            if(score >= 20){
+                winGame();
+            }
+        }
+
+        if(heartRect.top > window.innerHeight){
+            heart.remove();
+            clearInterval(move);
+        }
+
+    },50);
+}
+
+document.addEventListener("mousemove",(e)=>{
+    basketX=e.clientX;
+    basket.style.left=basketX+"px";
+});
+
+document.addEventListener("touchmove",(e)=>{
+    basketX=e.touches[0].clientX;
+    basket.style.left=basketX+"px";
+});
+
+function winGame(){
+
+    document.getElementById("winScreen").style.display="block";
+
+    for(let i=0;i<40;i++){
+
+        let h=document.createElement("div");
+
+        h.classList.add("floatingHeart");
+
+        h.innerHTML="❤️";
+
+        h.style.left=Math.random()*100+"vw";
+        h.style.fontSize=(20+Math.random()*30)+"px";
+        h.style.animationDelay=Math.random()*5+"s";
+
+        document.body.appendChild(h);
+    }
+}
+
+</script>
+
+</body>
+</html>
